@@ -1,10 +1,16 @@
-// main.ts -- news-image-20261203 entry program (Node 22, stdlib only).
+// main.ts -- news-image-20261203 v2 entry program (Node 22, stdlib only).
 //
 // Copies the pre-drawn entry.png (shipped in this repository) to the
 // output directory after fully validating it: PNG signature, IHDR
 // dimensions (at most 1024x1024), total size (at most 1 MiB), and the
 // CRC of every PNG chunk. Any failure exits non-zero with a message.
 // Deterministic: the output bytes are exactly the shipped file's bytes.
+//
+// v2: "The Day in Pictures" -- 3 hero scenes + 10 drawn scenes (13 drawn
+// scenes) + 20 one-line "also today" items = 33 stories, 14 regions.
+// Replaces the v1 dense text grid (49 stories, broken map strip, clipped
+// footer) with a cleaner hierarchy: every story is pictured or listed in
+// short labels, nothing overlaps, the footer sits inside the canvas.
 
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
@@ -21,7 +27,7 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const dest = join(outDir, "entry.png");
 
 function fail(msg: string): never {
-  console.error(`main.ts: ERROR: ${msg}`);
+  console.error(`main.ts v2: ERROR: ${msg}`);
   process.exit(1);
 }
 
@@ -90,5 +96,5 @@ copyFileSync(src, dest);
 const outBuf = readFileSync(dest);
 const sha = createHash("sha256").update(outBuf).digest("hex");
 console.log(
-  `main.ts: wrote ${dest} (${outBuf.length} bytes, ${width}x${height}, sha256 ${sha})`,
+  `main.ts v2: wrote ${dest} (${outBuf.length} bytes, ${width}x${height}, sha256 ${sha})`,
 );
